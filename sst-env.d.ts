@@ -11,10 +11,6 @@ declare module "sst" {
       "type": "sst.aws.Function"
       "url": string
     }
-    "Media": {
-      "name": string
-      "type": "sst.aws.Bucket"
-    }
   }
 }
 

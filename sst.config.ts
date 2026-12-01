@@ -10,16 +10,23 @@ export default $config({
     };
   },
   async run() {
-    const bucketId = process.env.AWS_S3_BUCKET_ID;
+    // const bucketId = process.env.AWS_S3_BUCKET_ID;
 
-    if (!bucketId) throw new Error("AWS_S3_BUCKET_ID is missing. Apply infra first");
+    // if (!bucketId) throw new Error("AWS_S3_BUCKET_ID is missing. Apply infra first");
 
-    const media = sst.aws.Bucket.get("Media", bucketId);
+    // const media = sst.aws.Bucket.get("Media", bucketId);
 
     new sst.aws.Function("Hono", {
       url: true,
       handler: "./apps/api/src/index.handler",
-      link: [media],
+      permissions: [
+        {
+          actions: ["ssm:GetParametersByPath"],
+          resources: [
+            "arn:aws:ssm:us-east-1:584544827733:parameter/multistage-photo-admin/*",
+          ],
+        }
+      ]
     });
   },
 });
