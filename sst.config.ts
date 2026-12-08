@@ -10,15 +10,26 @@ export default $config({
     };
   },
   async run() {
-    // const bucketId = process.env.AWS_S3_BUCKET_ID;
+    const params = await aws.ssm.getParametersByPath({
+      path: "/multistage-photo-admin/",
+      recursive: true,
+      region: "us-east-1",
+    });
 
-    // if (!bucketId) throw new Error("AWS_S3_BUCKET_ID is missing. Apply infra first");
+    const byKey = Object.fromEntries(
+      params.names.map((name, i) => [name.split("/").pop()!, params.values[i]]),
+    );
 
-    // const media = sst.aws.Bucket.get("Media", bucketId);
+    const mediaBucket = byKey["media-bucket"];
+    const dynamoDBName = byKey["project-dynamodb-name"];
 
+    const media = sst.aws.Bucket.get("Media", mediaBucket);
+    const projectDB = sst.aws.Dynamo.get("ProjectDB", dynamoDBName);
+    
     new sst.aws.Function("Hono", {
       url: true,
       handler: "./apps/api/src/index.handler",
+      link: [media, projectDB],
       permissions: [
         {
           actions: ["ssm:GetParametersByPath"],
