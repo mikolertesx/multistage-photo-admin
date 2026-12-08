@@ -63,12 +63,29 @@ module "signing_lambda" {
   dynamodb_table_arn  = module.dynamodb_projects.dynamodb_arn
 }
 
-
-output "aws_s3_bucket_id" {
+resource "aws_ssm_parameter" "media_bucket" {
+  name  = "/multistage-photo-admin/media-bucket"
+  type  = "String"
   value = aws_s3_bucket.media_bucket.id
+}
+
+resource "aws_ssm_parameter" "dynamodb_name" {
+  name = "/multistage-photo-admin/project-dynamodb-name"
+  type = "String"
+  value = module.dynamodb_projects.dynamodb_name
+}
+
+resource "aws_ssm_parameter" "dynamodb_arn" {
+  name = "/multistage-photo-admin/project-dynamodb-arn"
+  type = "String"
+  value = module.dynamodb_projects.dynamodb_arn
 }
 
 output "apigateway_url" {
   value = module.signing_lambda.apigateway_url
 }
 
+output "openapi" {
+  value = module.signing_lambda.openapi
+  sensitive = true
+}
