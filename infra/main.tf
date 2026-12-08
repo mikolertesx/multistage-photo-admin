@@ -76,7 +76,7 @@ resource "aws_ssm_parameter" "dynamodb_name" {
 }
 
 resource "aws_ssm_parameter" "dynamodb_arn" {
-  name = "/multistage-photo-admin/project-dynamodb-name"
+  name = "/multistage-photo-admin/project-dynamodb-arn"
   type = "String"
   value = module.dynamodb_projects.dynamodb_arn
 }
