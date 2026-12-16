@@ -25,6 +25,8 @@ export default $config({
 
     const media = sst.aws.Bucket.get("Media", mediaBucket);
     const projectDB = sst.aws.Dynamo.get("ProjectDB", dynamoDBName);
+
+    const { accountId } = await aws.getCallerIdentity({});
     
     new sst.aws.Function("Hono", {
       url: true,
@@ -34,7 +36,7 @@ export default $config({
         {
           actions: ["ssm:GetParametersByPath"],
           resources: [
-            "arn:aws:ssm:us-east-1:584544827733:parameter/multistage-photo-admin/*",
+            `arn:aws:ssm:us-east-1:${accountId}:parameter/multistage-photo-admin/*`,
           ],
         }
       ]
