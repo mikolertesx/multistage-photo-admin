@@ -1,3 +1,8 @@
+# TODO: apps/api now serves create_project, get_file, get_project_list, and
+# put_file. Callers should use the Hono function. Keep this module until a
+# follow-up apply is approved to delete the deployed functions, the shared
+# role, and the "Signin-Lambda URL" HTTP API.
+
 variable "bucket_id" {
   type = string
 }

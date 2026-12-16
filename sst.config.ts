@@ -23,12 +23,18 @@ export default $config({
     const mediaBucket = byKey["media-bucket"];
     const dynamoDBName = byKey["project-dynamodb-name"];
 
+    // Reference the bucket and table signing-lambda already uses. Bucket.get and
+    // Dynamo.get do not create resources. Linking them grants this function s3:*
+    // on Media and dynamodb:* on ProjectDB, which covers create-project,
+    // get-project-list, and the presigned get/put URLs.
     const media = sst.aws.Bucket.get("Media", mediaBucket);
     const projectDB = sst.aws.Dynamo.get("ProjectDB", dynamoDBName);
 
     const { accountId } = await aws.getCallerIdentity({});
-    
-    new sst.aws.Function("Hono", {
+
+    // url: true keeps the existing function URL. Its CORS default allows every
+    // origin, method, and header, which is what the browser client needs.
+    const hono = new sst.aws.Function("Hono", {
       url: true,
       handler: "./apps/api/src/index.handler",
       link: [media, projectDB],
@@ -41,5 +47,9 @@ export default $config({
         }
       ]
     });
+
+    return {
+      honoUrl: hono.url,
+    };
   },
 });

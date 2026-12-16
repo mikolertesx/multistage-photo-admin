@@ -1,5 +1,4 @@
 import { SSMClient, GetParametersByPathCommand } from "@aws-sdk/client-ssm";
-import SSMKeys from './SSMKeys';
 
 const ssm = new SSMClient({});
 let config: Record<string, string> | undefined;
