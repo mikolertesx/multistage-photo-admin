@@ -27,6 +27,7 @@ export default $config({
     const projectDB = sst.aws.Dynamo.get("ProjectDB", dynamoDBName);
 
     const { accountId } = await aws.getCallerIdentity({});
+    const { region } = await aws.getRegion({});
     
     new sst.aws.Function("Hono", {
       url: true,
@@ -36,7 +37,7 @@ export default $config({
         {
           actions: ["ssm:GetParametersByPath"],
           resources: [
-            `arn:aws:ssm:us-east-1:${accountId}:parameter/multistage-photo-admin/*`,
+            `arn:aws:ssm:${region}:${accountId}:parameter/multistage-photo-admin/*`,
           ],
         }
       ]
