@@ -1,0 +1,36 @@
+---
+description: AWS layout, data model, and how to change infra without re-reading every file
+globs: infra/**/*.tf,infra/**/*.py,infra/**/*.hcl
+alwaysApply: false
+---
+
+# Infra
+
+Terraform root is `infra/main.tf` only. Run `terraform` from `infra/`. No workspaces, tfvars, or env stacks. Region `us-east-1`. State bucket `terraform-locks-1447`, key `global/multistage-photo-admin`, `use_lockfile = true`. Providers in `.terraform.lock.hcl`: aws 6.66.0, archive 2.8.1.
+
+Hardcoded names: bucket `multistage-photo-admin-media-bucket`, table `project-table-terraform-mikolertesx`.
+
+`create_project`, `get_file`, `get_project_list`, and `put_file` are served by the Hono function (`apps/api/src/routes/projects.ts`), mounted at `/projects/*`. `infra/modules/signing-lambda` still contains the previous Python handlers and API Gateway routes. `main.tf` does not instantiate that module. Leave the module until a follow-up apply is approved to delete the deployed functions, role, and HTTP API.
+
+## Wiring
+
+`main.tf` creates the media bucket (public access block disabled) and `modules/dynamo-projects` (one on-demand table, hash key `projectNameKey` (S), no GSIs). SSM parameters publish the bucket id, table name, and table ARN under `/multistage-photo-admin/`. SST reads those parameters and links the existing bucket and table to the Hono function. That link is the IAM grant for these operations (`s3:*` on the bucket, `dynamodb:*` on the table).
+
+The signing-lambda module, when applied, builds `get_file`, `put_file`, `create_project`, and `get_project_list` from `src/<name>/index.py`. One shared role. Env on every function: `BUCKET`, `DYNAMODB`. Its IAM allows list/get/put/delete/abort on the bucket and DynamoDB PutItem/GetItem/Scan/DeleteItem.
+
+## API behavior the Hono routes preserve
+
+All four operations are GET with query params.
+
+- `create_project?project_name=` — code = name with Python `[^\w-]` removed (`"My Project!"` → `MyProject`). Puts `projects/{code}/README.md` (`Inicio del proyecto`) and `projects/{code}/sources/README.md` (`Aqui van los archivos`), then item `{projectNameKey: code, title: name}`. Body `{message: "Ok"}`.
+- `get_project_list` — one DynamoDB Scan of the projects table. Body `{projectList: [{project_code_name, project_name}]}`. The scan does not follow `LastEvaluatedKey`.
+- `get_file?key=` / `put_file?key=` — presigned get/put, `ExpiresIn=900`, body `{url}`.
+
+400 `{message}` if params, name, or key is missing. 500 `{message: "Server error, please try later."}` if the bucket or, where required, the table name is missing.
+
+## Change rules
+
+- Extend these operations in the Hono route. Do not add a new signing-lambda handler for them.
+- Do not delete `modules/signing-lambda` in a drive-by change.
+- Linking the existing bucket or table to the Hono function is allowed. Adding a new bucket, table, queue, function, secret, or domain is not part of this move.
+- Do not add a region, stage, or rename resources unless asked.
