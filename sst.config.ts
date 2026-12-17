@@ -31,6 +31,7 @@ export default $config({
     const projectDB = sst.aws.Dynamo.get("ProjectDB", dynamoDBName);
 
     const { accountId } = await aws.getCallerIdentity({});
+    const { region } = await aws.getRegion({});
 
     // url: true keeps the existing function URL. Its CORS default allows every
     // origin, method, and header, which is what the browser client needs.
@@ -42,7 +43,7 @@ export default $config({
         {
           actions: ["ssm:GetParametersByPath"],
           resources: [
-            `arn:aws:ssm:us-east-1:${accountId}:parameter/multistage-photo-admin/*`,
+            `arn:aws:ssm:${region}:${accountId}:parameter/multistage-photo-admin/*`,
           ],
         }
       ]
