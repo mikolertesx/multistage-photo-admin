@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetCreateProjectData, GetCreateProjectResponses, GetGetFileData, GetGetFileResponses, GetGetProjectListData, GetGetProjectListResponses, GetPutFileData, GetPutFileResponses } from './types.gen';
+import type { CreateProjectData, CreateProjectErrors, CreateProjectResponses, GetFileData, GetFileErrors, GetFileResponses, GetProjectListData, GetProjectListErrors, GetProjectListResponses, PutFileData, PutFileErrors, PutFileResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -18,10 +18,26 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
 
-export const getCreateProject = <ThrowOnError extends boolean = false>(options?: Options<GetCreateProjectData, ThrowOnError>): RequestResult<GetCreateProjectResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetCreateProjectResponses, unknown, ThrowOnError>({ url: '/create_project', ...options });
+export const createProject = <ThrowOnError extends boolean = false>(options: Options<CreateProjectData, ThrowOnError>): RequestResult<CreateProjectResponses, CreateProjectErrors, ThrowOnError> => (options.client ?? client).get<CreateProjectResponses, CreateProjectErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/projects/create-project',
+    ...options
+});
 
-export const getGetFile = <ThrowOnError extends boolean = false>(options?: Options<GetGetFileData, ThrowOnError>): RequestResult<GetGetFileResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetGetFileResponses, unknown, ThrowOnError>({ url: '/get_file', ...options });
+export const getFile = <ThrowOnError extends boolean = false>(options: Options<GetFileData, ThrowOnError>): RequestResult<GetFileResponses, GetFileErrors, ThrowOnError> => (options.client ?? client).get<GetFileResponses, GetFileErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/projects/get-file',
+    ...options
+});
 
-export const getGetProjectList = <ThrowOnError extends boolean = false>(options?: Options<GetGetProjectListData, ThrowOnError>): RequestResult<GetGetProjectListResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetGetProjectListResponses, unknown, ThrowOnError>({ url: '/get_project_list', ...options });
+export const getProjectList = <ThrowOnError extends boolean = false>(options?: Options<GetProjectListData, ThrowOnError>): RequestResult<GetProjectListResponses, GetProjectListErrors, ThrowOnError> => (options?.client ?? client).get<GetProjectListResponses, GetProjectListErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/projects/get-project-list',
+    ...options
+});
 
-export const getPutFile = <ThrowOnError extends boolean = false>(options?: Options<GetPutFileData, ThrowOnError>): RequestResult<GetPutFileResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetPutFileResponses, unknown, ThrowOnError>({ url: '/put_file', ...options });
+export const putFile = <ThrowOnError extends boolean = false>(options: Options<PutFileData, ThrowOnError>): RequestResult<PutFileResponses, PutFileErrors, ThrowOnError> => (options.client ?? client).get<PutFileResponses, PutFileErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/projects/put-file',
+    ...options
+});
