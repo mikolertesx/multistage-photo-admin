@@ -6,7 +6,9 @@ The frozen contract in `tech-stack.md` holds through slice 2. SST may add a site
 
 ## Slice 1 — Host the SPA
 
-**Decision.** Deploy the existing Vite app before any project UI. The build receives `VITE_API_URL` set to the Hono function URL. After the host exists, change the sentence in `App.tsx` so it names that host.
+**Decision.** The steps are in `specs/slice-1-host-spa.md`. Implement that file. An agent does not run `sst deploy` while implementing it.
+
+**Decision.** Host the existing Vite app before any project UI. The build receives `VITE_API_URL` set to the Hono function URL. The sentence in `App.tsx` is `Hosted on CloudFront.`
 
 **Decision.** The host is an SST static site in the same stage as the Hono function. SST creates the site bucket and CloudFront. The media bucket stays the Terraform photo store. Terraform does not gain a site bucket or a distribution.
 
