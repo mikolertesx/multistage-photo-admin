@@ -10,7 +10,7 @@ The frozen contract in `tech-stack.md` holds through slice 2. SST may add a site
 
 **Decision.** The host is an SST static site in the same stage as the Hono function. SST creates the site bucket and CloudFront. The media bucket stays the Terraform photo store. Terraform does not gain a site bucket or a distribution.
 
-**Decision.** This slice does not add a project screen, does not change the four routes, and does not delete `infra/modules/signing-lambda`.
+**Decision.** This slice does not add a project screen and does not change the four routes.
 
 ## Slice 2 — Project screen
 
@@ -18,4 +18,4 @@ The frozen contract in `tech-stack.md` holds through slice 2. SST may add a site
 
 ## Later
 
-**Open.** Accounts. Limiting a signed key to a project that exists in the table. Following `LastEvaluatedKey`. Changing create and put from GET to POST. Naming stage prefixes. Reconciling the table and the bucket. Deleting the Python module and its deployed API, which needs an approved Terraform apply. Setting the public-access block on the media bucket.
+**Open.** Accounts. Limiting a signed key to a project that exists in the table. Following `LastEvaluatedKey`. Changing create and put from GET to POST. Naming stage prefixes. Reconciling the table and the bucket. Setting the public-access block on the media bucket.

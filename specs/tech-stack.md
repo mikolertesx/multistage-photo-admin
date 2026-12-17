@@ -30,9 +30,7 @@ Claim labels are defined in `mission.md`. This file restates the stack and the H
 
 **Decision.** Do not add a bucket policy, and do not turn the public-access block back on, while fixing that comment. The media bucket remains the photo store.
 
-**Fact.** `infra/modules/signing-lambda` still contains the previous Python handlers and API Gateway routes. `main.tf` does not instantiate that module.
-
-**Decision.** Extend project operations in the Hono route. Do not add a signing-lambda handler. Do not delete the module, or the deployed functions, role, and HTTP API, without a separate approved apply.
+**Decision.** Extend project operations in the Hono route.
 
 **Open.** Whether the public-access block stays off once the comment is fixed.
 
