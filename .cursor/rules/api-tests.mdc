@@ -1,0 +1,22 @@
+---
+description: API tests inject fakes and do not call AWS
+globs: "**/*.test.ts"
+alwaysApply: false
+---
+
+# Tests stay off AWS
+
+`pnpm test` passes with no AWS credentials, no network, and no deployed stack.
+
+Project behavior is tested by passing a `ProjectDeps` fake into `createProjectsApp`. `fakeDeps` in `apps/api/src/routes/projects.test.ts` is the pattern: the fake records object writes, table writes, and presign calls in memory, and returns fixed bucket and table names.
+
+- Do not call `S3Client.send`, `DynamoDBClient.send`, `SSMClient.send`, or `getSignedUrl` from a test.
+- Do not read `Resource.Media` or `Resource.ProjectDB` from a test. Those are the production bindings inside `productionDeps`.
+- A missing bucket or table is a fake that returns `undefined`. The route already answers that with HTTP 500. Do not skip the test when credentials are absent.
+
+```ts
+const fake = fakeDeps()
+const app = createProjectsApp(fake.deps)
+```
+
+`GET /` on the root app does not touch AWS. Project cases belong on the injected app.
