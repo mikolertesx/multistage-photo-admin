@@ -8,7 +8,7 @@ alwaysApply: false
 
 Terraform root is `infra/main.tf` only. Run `terraform` from `infra/`. No workspaces, tfvars, or env stacks. Region `us-east-1`. State bucket `terraform-locks-1447`, key `global/multistage-photo-admin`, `use_lockfile = true`. Providers in `.terraform.lock.hcl`: aws 6.66.0, archive 2.8.1.
 
-Hardcoded names: bucket `multistage-photo-admin-media-bucket`, table `project-table-terraform-mikolertesx`. The old signing role is `s3-signing-role`, the old HTTP API is `Signin-Lambda URL`, stage `development`.
+Hardcoded names: bucket `multistage-photo-admin-media-bucket`, table `project-table-terraform-mikolertesx`.
 
 `create_project`, `get_file`, `get_project_list`, and `put_file` are served by the Hono function (`apps/api/src/routes/projects.ts`), mounted at `/projects/*`. `infra/modules/signing-lambda` still contains the previous Python handlers and API Gateway routes. `main.tf` does not instantiate that module. Leave the module until a follow-up apply is approved to delete the deployed functions, role, and HTTP API.
 
