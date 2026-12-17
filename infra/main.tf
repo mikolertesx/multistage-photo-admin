@@ -30,12 +30,6 @@ module "dynamodb_projects" {
   source = "./modules/dynamo-projects"
 }
 
-# TODO: infra/modules/signing-lambda still defines create_project, get_file,
-# get_project_list, and put_file. This root no longer instantiates that module,
-# and the Hono function in apps/api serves those operations. Leave the module
-# in place. Deleting the deployed Lambdas, role, and HTTP API needs a separate
-# approved apply.
-
 resource "aws_ssm_parameter" "media_bucket" {
   name  = "/multistage-photo-admin/media-bucket"
   type  = "String"

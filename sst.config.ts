@@ -23,10 +23,9 @@ export default $config({
     const mediaBucket = byKey["media-bucket"];
     const dynamoDBName = byKey["project-dynamodb-name"];
 
-    // Reference the bucket and table signing-lambda already uses. Bucket.get and
-    // Dynamo.get do not create resources. Linking them grants this function s3:*
-    // on Media and dynamodb:* on ProjectDB, which covers create-project,
-    // get-project-list, and the presigned get/put URLs.
+    // Bucket.get and Dynamo.get do not create resources. Linking them grants
+    // this function s3:* on Media and dynamodb:* on ProjectDB, which covers
+    // create-project, get-project-list, and the presigned get/put URLs.
     const media = sst.aws.Bucket.get("Media", mediaBucket);
     const projectDB = sst.aws.Dynamo.get("ProjectDB", dynamoDBName);
 

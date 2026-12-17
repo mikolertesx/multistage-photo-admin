@@ -5,14 +5,6 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { Hono } from "hono";
 import { Resource } from "sst";
 
-// Signing-lambda equivalents, moved here:
-//   GET /create_project        -> GET /projects/create-project
-//   GET /get_file              -> GET /projects/get-file
-//   GET /get_project_list      -> GET /projects/get-project-list
-//   GET /put_file              -> GET /projects/put-file
-// TODO: remove infra/modules/signing-lambda after the deployed functions,
-// role, and HTTP API are approved for deletion.
-
 const README_DEFAULT = "Inicio del proyecto";
 const README_SOURCES = "Aqui van los archivos";
 export const PRESIGN_EXPIRES_IN_SECONDS = 900;
@@ -109,7 +101,7 @@ const productionDeps: ProjectDeps = {
     );
   },
   listProjects: async (table) => {
-    // signing-lambda calls Table.scan() once and ignores LastEvaluatedKey.
+    // One Scan. LastEvaluatedKey is ignored.
     const response = await dynamo.send(new ScanCommand({ TableName: table }));
     return (response.Items ?? []).map((item) => ({
       projectNameKey: stringAttribute(item, "projectNameKey"),
