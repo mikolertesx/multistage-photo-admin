@@ -16,7 +16,7 @@ resource "aws_s3_bucket" "media_bucket" {
 }
 
 # This bucket won't be used through CloudFront.
-# IThis is also required for the S3 bucket policy not to be blocked.
+# This is also required for the S3 bucket policy not to be blocked.
 resource "aws_s3_bucket_public_access_block" "allow_public" {
   bucket = aws_s3_bucket.media_bucket.id
 
@@ -26,49 +26,30 @@ resource "aws_s3_bucket_public_access_block" "allow_public" {
   restrict_public_buckets = false
 }
 
-resource "aws_s3_bucket_policy" "allow_external_access" {
-  bucket = aws_s3_bucket.media_bucket.id
-  policy = data.aws_iam_policy_document.allow_access_from_another_account.json
-
-  depends_on = [aws_s3_bucket_public_access_block.allow_public]
-}
-
-data "aws_iam_policy_document" "allow_access_from_another_account" {
-  statement {
-    principals {
-      type        = "AWS"
-      identifiers = ["*"]
-    }
-
-    actions = [
-      "s3:GetObject",
-      "s3:ListBucket",
-    ]
-
-    resources = [
-      aws_s3_bucket.media_bucket.arn,
-      "${aws_s3_bucket.media_bucket.arn}/*",
-    ]
-  }
-}
-
 module "dynamodb_projects" {
   source = "./modules/dynamo-projects"
 }
 
-module "signing_lambda" {
-  source              = "./modules/signing-lambda"
-  bucket_id           = aws_s3_bucket.media_bucket.id
-  dynamodb_table_name = module.dynamodb_projects.dynamodb_name
-  dynamodb_table_arn  = module.dynamodb_projects.dynamodb_arn
-}
+# TODO: infra/modules/signing-lambda still defines create_project, get_file,
+# get_project_list, and put_file. This root no longer instantiates that module,
+# and the Hono function in apps/api serves those operations. Leave the module
+# in place. Deleting the deployed Lambdas, role, and HTTP API needs a separate
+# approved apply.
 
-
-output "aws_s3_bucket_id" {
+resource "aws_ssm_parameter" "media_bucket" {
+  name  = "/multistage-photo-admin/media-bucket"
+  type  = "String"
   value = aws_s3_bucket.media_bucket.id
 }
 
-output "apigateway_url" {
-  value = module.signing_lambda.apigateway_url
+resource "aws_ssm_parameter" "dynamodb_name" {
+  name = "/multistage-photo-admin/project-dynamodb-name"
+  type = "String"
+  value = module.dynamodb_projects.dynamodb_name
 }
 
+resource "aws_ssm_parameter" "dynamodb_arn" {
+  name = "/multistage-photo-admin/project-dynamodb-arn"
+  type = "String"
+  value = module.dynamodb_projects.dynamodb_arn
+}
