@@ -46,4 +46,4 @@ Claim labels are defined in `mission.md`. This file restates the stack and the H
 - `GET /projects/get-project-list` runs one DynamoDB Scan and ignores `LastEvaluatedKey`. Body `{ projectList: [{ project_code_name, project_name }] }`. A missing table name returns 500 with the same message.
 - `GET /projects/get-file?key=` and `GET /projects/put-file?key=` presign that key for `ExpiresIn` 900 seconds. The key is any non-empty string. Body `{ url }`. A missing key returns 400 `{ message }`. A missing bucket name returns 500 with the server-error message.
 
-**Fact.** `App.tsx` logs `VITE_API_URL` and says the SPA is deployed with Terraform to S3 and CloudFront. Terraform does not deploy the SPA. `sst.config.ts` does not create a static site. Neither creates CloudFront.
+**Fact.** `App.tsx` logs `VITE_API_URL` and says `Hosted on CloudFront.` `sst.config.ts` creates an `sst.aws.StaticSite` named `Web` in the same `run()` as the Hono function, passes `hono.url` as `VITE_API_URL`, and returns that site's CloudFront URL as `siteUrl`. Terraform does not deploy the SPA.

@@ -12,4 +12,4 @@ pnpm workspace (`apps/*`, `packages/*`). Node >=18.18, pnpm >=9. Root scripts de
 - `packages/eslint-config`, `packages/typescript-config` — shared config (`@repo/*`). No application code.
 - `infra/` — Terraform for the S3 bucket, the DynamoDB table, and the SSM parameters that name them. Open those files only to edit them; the infra rule holds the layout.
 
-`App.tsx` says the SPA is on S3 and CloudFront. Terraform does not deploy the SPA or create CloudFront.
+`App.tsx` says `Hosted on CloudFront.` SST's static site creates that distribution. Terraform does not deploy the SPA.

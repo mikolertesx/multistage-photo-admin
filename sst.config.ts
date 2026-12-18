@@ -48,8 +48,21 @@ export default $config({
       ]
     });
 
+    // Vite inlines VITE_API_URL at build time. The site build waits on hono.url.
+    const web = new sst.aws.StaticSite("Web", {
+      path: "apps/web",
+      build: {
+        command: "pnpm build",
+        output: "dist",
+      },
+      environment: {
+        VITE_API_URL: hono.url,
+      },
+    });
+
     return {
       honoUrl: hono.url,
+      siteUrl: web.url,
     };
   },
 });
