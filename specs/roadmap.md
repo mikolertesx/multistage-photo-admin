@@ -20,12 +20,16 @@ The frozen contract in `tech-stack.md` holds through slice 2. SST may add a site
 
 **Decision.** Local work is `pnpm dev`, which runs `sst dev --stage dev`. SST starts Vite and passes `VITE_API_URL`. The static site `dev.command` is `pnpm dev`.
 
-**Decision.** This slice does not add a project screen and does not change the four routes. Root `pnpm build` still takes a pasted `VITE_API_URL`.
+**Decision.** This slice does not add a project screen and does not change the four routes. Root `pnpm build` runs the web package build. `scripts/run-with-outputs.mjs` is removed.
 
 ## Slice 2 — Project screen
 
-**Decision.** After the SPA is hosted, the screen uses the four existing calls as they are: list projects, create one, upload a file, open a file. Response shapes stay as frozen, including the single scan.
+**Decision.** After the SPA is hosted, the screen calls the four Hono routes: list projects, create one, upload a file, open a file. Response shapes stay as frozen, including the single scan. The typed web client is not in the tree; it comes from Hono in a later change.
 
 ## Later
 
 **Open.** Accounts. Limiting a signed key to a project that exists in the table. Following `LastEvaluatedKey`. Changing create and put from GET to POST. Naming stage prefixes. Reconciling the table and the bucket. Setting the public-access block on the media bucket.
+
+**Open.** Whether to restore a root local production-build helper that requires a pasted `VITE_API_URL`.
+
+**Open.** Add a typed web client from the Hono app.

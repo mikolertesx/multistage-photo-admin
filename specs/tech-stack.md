@@ -4,15 +4,13 @@ Claim labels are defined in `mission.md`. This file restates the stack and the H
 
 ## Workspace
 
-**Fact.** pnpm workspace. Node `>=18.18`, pnpm `>=9` (`packageManager` `pnpm@9.15.4`). `apps/web` is Vite and React 19. `apps/api` is Hono on an SST `4.17.2` function. `packages/eslint-config` and `packages/typescript-config` are shared config. Root scripts: `pnpm dev`, `pnpm build`, `pnpm test`, `pnpm openAPI`.
+**Fact.** pnpm workspace. Node `>=18.18`, pnpm `>=9` (`packageManager` `pnpm@9.15.4`). `apps/web` is Vite and React 19. `apps/api` is Hono on an SST `4.17.2` function. `packages/eslint-config` and `packages/typescript-config` are shared config. Root scripts: `pnpm dev`, `pnpm build`, `pnpm test`.
 
-**Fact.** `apps/web/src/env.ts` reads `VITE_APP_ENV` (`dev` | `staging` | `prod`), `VITE_SITE_NAME`, and `VITE_API_URL`. `configureApiClient` strips a trailing slash from `VITE_API_URL` and sets it as the client base URL. `projectsApi.ts` re-exports `createProject`, `getFile`, `getProjectList`, and `putFile`.
+**Fact.** `apps/web/src/env.ts` reads `VITE_APP_ENV` (`dev` | `staging` | `prod`), `VITE_SITE_NAME`, and `VITE_API_URL`. There is no generated web API client in the tree.
 
-**Fact.** Root `pnpm dev` is `sst dev --stage dev`. SST updates the `dev` stage, runs the Hono function Live, starts Vite from `apps/web` with `dev.command` `pnpm dev`, and passes `hono.url` as `VITE_API_URL`. Root `pnpm build` still runs `scripts/run-with-outputs.mjs` and needs `VITE_API_URL`.
+**Fact.** Root `pnpm dev` is `sst dev --stage dev`. SST updates the `dev` stage, runs the Hono function Live, starts Vite from `apps/web` with `dev.command` `pnpm dev`, and passes `hono.url` as `VITE_API_URL`. Root `pnpm build` is `pnpm --filter web build`.
 
-**Fact.** `api/openapi.json` is the client contract. `pnpm openAPI` regenerates `apps/web/src/api`. Hand-written client setup stays outside that folder.
-
-**Decision.** Do not hand-edit `apps/web/src/api`. The frozen contract below means this slice does not change `api/openapi.json` either.
+**Decision.** The frozen contract below is the HTTP contract. This slice does not add a typed web client.
 
 ## Terraform and SST
 
