@@ -5,9 +5,9 @@ alwaysApply: true
 
 # Repo map
 
-pnpm workspace (`apps/*`, `packages/*`). Node >=18.18, pnpm >=9. Root `pnpm dev` is `sst dev --stage dev`. Root `pnpm build` still runs `scripts/run-with-outputs.mjs` and needs `VITE_API_URL`. `pnpm lint` and `pnpm preview` delegate to `web`.
+pnpm workspace (`apps/*`, `packages/*`). Node >=18.18, pnpm >=9. Root `pnpm dev` is `sst dev --stage dev`. Root `pnpm build`, `pnpm lint`, and `pnpm preview` delegate to `web`.
 
-- `apps/web` — Vite + React. `src/env.ts` reads `VITE_APP_ENV` (`dev`|`staging`|`prod`), `VITE_SITE_NAME`, and `VITE_API_URL` (the Hono function URL). SST's `Web` static site sets `dev.command` to `pnpm dev` and passes `hono.url` as `VITE_API_URL`. UI code imports `src/projectsApi.ts`, which points the generated client at that URL and calls `/projects/create-project`, `/projects/get-file`, `/projects/get-project-list`, and `/projects/put-file`.
+- `apps/web` — Vite + React. `src/env.ts` reads `VITE_APP_ENV` (`dev`|`staging`|`prod`), `VITE_SITE_NAME`, and `VITE_API_URL` (the Hono function URL). SST's `Web` static site sets `dev.command` to `pnpm dev` and passes `hono.url` as `VITE_API_URL`. There is no generated API client in the tree.
 - `apps/api` — Hono on the existing SST function. Those four operations live in `src/routes/projects.ts`.
 - `packages/eslint-config`, `packages/typescript-config` — shared config (`@repo/*`). No application code.
 - `infra/` — Terraform for the S3 bucket, the DynamoDB table, and the SSM parameters that name them. Open those files only to edit them; the infra rule holds the layout.
