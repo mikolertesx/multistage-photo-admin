@@ -1,6 +1,6 @@
 # Roadmap
 
-Claim labels are defined in `mission.md`. Slice 1 is the only authorized work. Later slices are the order to follow after it. An agent does not start a later slice early.
+Claim labels are defined in `mission.md`. Slice 1 is done. Slice 1b is the only authorized work. Later slices are the order to follow after it. An agent does not start a later slice early.
 
 The frozen contract in `tech-stack.md` holds through slice 2. SST may add a site bucket and a CDN for the SPA. Terraform does not. Hosting does not add a bucket policy on the media bucket, a new table, a queue, or an account.
 
@@ -13,6 +13,14 @@ The frozen contract in `tech-stack.md` holds through slice 2. SST may add a site
 **Decision.** The host is an SST static site in the same stage as the Hono function. SST creates the site bucket and CloudFront. The media bucket stays the Terraform photo store. Terraform does not gain a site bucket or a distribution.
 
 **Decision.** This slice does not add a project screen and does not change the four routes.
+
+## Slice 1b — Local `sst dev`
+
+**Decision.** The steps are in `specs/slice-1b-sst-dev.md`. Implement that file. An agent does not run `sst dev`, `sst deploy`, or `sst remove` while implementing it.
+
+**Decision.** Local work is `pnpm dev`, which runs `sst dev --stage dev`. SST starts Vite and passes `VITE_API_URL`. The static site `dev.command` is `pnpm dev`.
+
+**Decision.** This slice does not add a project screen and does not change the four routes. Root `pnpm build` still takes a pasted `VITE_API_URL`.
 
 ## Slice 2 — Project screen
 

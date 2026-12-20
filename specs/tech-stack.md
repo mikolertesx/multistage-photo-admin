@@ -8,6 +8,8 @@ Claim labels are defined in `mission.md`. This file restates the stack and the H
 
 **Fact.** `apps/web/src/env.ts` reads `VITE_APP_ENV` (`dev` | `staging` | `prod`), `VITE_SITE_NAME`, and `VITE_API_URL`. `configureApiClient` strips a trailing slash from `VITE_API_URL` and sets it as the client base URL. `projectsApi.ts` re-exports `createProject`, `getFile`, `getProjectList`, and `putFile`.
 
+**Fact.** Root `pnpm dev` is `sst dev --stage dev`. SST updates the `dev` stage, runs the Hono function Live, starts Vite from `apps/web` with `dev.command` `pnpm dev`, and passes `hono.url` as `VITE_API_URL`. Root `pnpm build` still runs `scripts/run-with-outputs.mjs` and needs `VITE_API_URL`.
+
 **Fact.** `api/openapi.json` is the client contract. `pnpm openAPI` regenerates `apps/web/src/api`. Hand-written client setup stays outside that folder.
 
 **Decision.** Do not hand-edit `apps/web/src/api`. The frozen contract below means this slice does not change `api/openapi.json` either.
@@ -46,4 +48,4 @@ Claim labels are defined in `mission.md`. This file restates the stack and the H
 - `GET /projects/get-project-list` runs one DynamoDB Scan and ignores `LastEvaluatedKey`. Body `{ projectList: [{ project_code_name, project_name }] }`. A missing table name returns 500 with the same message.
 - `GET /projects/get-file?key=` and `GET /projects/put-file?key=` presign that key for `ExpiresIn` 900 seconds. The key is any non-empty string. Body `{ url }`. A missing key returns 400 `{ message }`. A missing bucket name returns 500 with the server-error message.
 
-**Fact.** `App.tsx` logs `VITE_API_URL` and says `Hosted on CloudFront.` `sst.config.ts` creates an `sst.aws.StaticSite` named `Web` in the same `run()` as the Hono function, passes `hono.url` as `VITE_API_URL`, and returns that site's CloudFront URL as `siteUrl`. Terraform does not deploy the SPA.
+**Fact.** `App.tsx` logs `VITE_API_URL` and says `Hosted on CloudFront.` `sst.config.ts` creates an `sst.aws.StaticSite` named `Web` in the same `run()` as the Hono function, passes `hono.url` as `VITE_API_URL`, sets `dev.command` to `pnpm dev`, and returns that site's CloudFront URL as `siteUrl`. Terraform does not deploy the SPA. `sst dev` does not deploy that CloudFront site.
