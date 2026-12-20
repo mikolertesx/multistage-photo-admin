@@ -4,7 +4,7 @@
   "description": "React monorepo",
   "scripts": {
     "build": "node scripts/run-with-outputs.mjs build",
-    "dev": "node scripts/run-with-outputs.mjs dev",
+    "dev": "sst dev --stage dev",
     "lint": "pnpm --filter web lint",
     "test": "pnpm --filter @repo/api test",
     "openAPI": "node scripts/generate-openapi.mjs",

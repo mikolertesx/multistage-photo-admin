@@ -10,6 +10,6 @@ A claim is a **fact** (how the system is), a **decision** (what to keep or do), 
 
 **Fact.** The API has no accounts. Anyone who can call the function URL can create a project and can sign a get or a put for any key.
 
-**Decision.** Accounts, extra stage prefixes, and a project screen are out of the current slice. The current slice hosts the SPA that already exists.
+**Decision.** Accounts, extra stage prefixes, and a project screen are out of the current slice. The current slice makes local `pnpm dev` start `sst dev --stage dev`.
 
 **Open.** Whether callers get accounts, and whether "multistage" becomes a fixed list of stage prefixes.
